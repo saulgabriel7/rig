@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none">
+  <title>Rig</title>
+  <style>
+    rect.bg { fill: #141418; stroke: #2b2b33; stroke-width: 8; }
+    rect.fg { fill: #f4f4f5; }
+    @media (prefers-color-scheme: light) {
+      rect.bg { fill: #09090b; stroke: none; }
+      rect.fg { fill: #f4f4f5; }
+    }
+  </style>
+  <rect class="bg" x="4" y="4" width="248" height="248" rx="50"/>
+  <rect class="fg" x="52" y="54" width="152" height="32" rx="4"/>
+  <rect class="fg" x="52" y="104" width="40" height="98" rx="4"/>
+  <rect class="fg" x="108" y="104" width="40" height="72" rx="4"/>
+  <rect class="fg" x="164" y="104" width="40" height="46" rx="4"/>
+</svg>

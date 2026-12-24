@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none">
+  <title>Rig</title>
+  <rect x="41" y="44" width="174" height="36" rx="5" fill="currentColor"/>
+  <rect x="41" y="98" width="46" height="114" rx="5" fill="currentColor"/>
+  <rect x="105" y="98" width="46" height="80" rx="5" fill="currentColor"/>
+  <rect x="169" y="98" width="46" height="46" rx="5" fill="currentColor"/>
+</svg>

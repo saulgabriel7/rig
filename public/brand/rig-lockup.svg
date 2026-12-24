@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="519" height="256" viewBox="0 0 519 256" fill="none">
+  <title>Rig</title>
+  <rect x="24" y="60.8" width="139.2" height="28.8" rx="4" fill="currentColor"/>
+  <rect x="24" y="104" width="36.8" height="91.2" rx="4" fill="currentColor"/>
+  <rect x="75.2" y="104" width="36.8" height="64" rx="4" fill="currentColor"/>
+  <rect x="126.4" y="104" width="36.8" height="36.8" rx="4" fill="currentColor"/>
+  <path fill-rule="evenodd" d="M203.2,72 H254.2 A33,33 0 0,1 254.2,138 H222.2 V184 H203.2 Z M222.2,91 H254.2 A14,14 0 0,1 254.2,119 H222.2 Z" fill="currentColor"/>
+  <path d="M240.7,137 H262.64 L289.77,184 H267.84 Z" fill="currentColor"/>
+  <rect x="320.77" y="72" width="19" height="112" fill="currentColor"/>
+  <path d="M475.75,88.86 A58.5,58.5 0 1,0 490.77,128 V125 H434.27 V144 H468.39 A39.5,39.5 0 1,1 461.63,101.57 Z" fill="currentColor"/>
+</svg>
