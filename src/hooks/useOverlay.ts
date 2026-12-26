@@ -12,6 +12,23 @@ interface UseOverlayOptions {
 
 let activeScrollLocks = 0;
 let previousBodyOverflow = '';
+let nextOverlayId = 0;
+const overlayStack: number[] = [];
+
+function pushOverlay(id: number) {
+  overlayStack.push(id);
+}
+
+function removeOverlay(id: number) {
+  const index = overlayStack.lastIndexOf(id);
+  if (index !== -1) {
+    overlayStack.splice(index, 1);
+  }
+}
+
+function isTopOverlay(id: number): boolean {
+  return overlayStack[overlayStack.length - 1] === id;
+}
 
 function acquireScrollLock() {
   if (activeScrollLocks === 0) {
@@ -47,6 +64,9 @@ export function useOverlay({
   React.useEffect(() => {
     if (!open) return;
 
+    const overlayId = ++nextOverlayId;
+    pushOverlay(overlayId);
+
     const previouslyFocused =
       restoreFocus && document.activeElement instanceof HTMLElement
         ? document.activeElement
@@ -61,6 +81,7 @@ export function useOverlay({
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (!isTopOverlay(overlayId)) return;
       if (closeOnEscape && event.key === 'Escape') {
         event.preventDefault();
         onCloseRef.current();
@@ -75,6 +96,7 @@ export function useOverlay({
     }
 
     return () => {
+      removeOverlay(overlayId);
       if (lockScroll) {
         releaseScrollLock();
       }

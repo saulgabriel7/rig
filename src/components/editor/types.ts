@@ -20,6 +20,8 @@ export interface ToolFormState {
   tagsInput: string;
   isCoreKit: boolean;
   installCmd: string;
+  exclusiveGroup: string;
+  usageNote: string;
   secondaryLinks: SecondaryLink[];
 }
 
@@ -43,4 +45,5 @@ export interface CatalogEditorProps {
   onMissionDeleted: (missionId: string) => void;
   onResetCatalog: () => void;
   onNotify: (toast: Omit<StatusToastItem, 'id'>) => void;
+  onDirtyChange?: (dirty: boolean) => void;
 }

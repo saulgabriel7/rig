@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ArrowLeft, SlidersHorizontal } from 'lucide-react';
+import { ArrowLeft, SlidersHorizontal, Terminal } from 'lucide-react';
 import {
   AnimatedColumns3Icon,
   AnimatedLayersIcon,
@@ -21,6 +21,8 @@ interface BoardHeaderProps {
   activeNarrativeTitle: string;
   activeNarrativeSubtitle: string;
   hasActiveFilter: boolean;
+  cliOnly: boolean;
+  cliCount: number;
   filteredCount: number;
   totalCount: number;
   missionOptions: MissionOptionItem[];
@@ -31,6 +33,7 @@ interface BoardHeaderProps {
   onOpenPalette: () => void;
   onChangeViewMode: (mode: ViewMode) => void;
   onSelectFilter: (filter: FilterMode) => void;
+  onToggleCliOnly: () => void;
   onClearFilters: () => void;
   onOpenCopyModal: () => void;
   onToggleTheme: (event: React.MouseEvent<HTMLButtonElement>) => void;
@@ -50,6 +53,8 @@ export function BoardHeader({
   activeNarrativeTitle,
   activeNarrativeSubtitle,
   hasActiveFilter,
+  cliOnly,
+  cliCount,
   filteredCount,
   totalCount,
   missionOptions,
@@ -60,6 +65,7 @@ export function BoardHeader({
   onOpenPalette,
   onChangeViewMode,
   onSelectFilter,
+  onToggleCliOnly,
   onClearFilters,
   onOpenCopyModal,
   onToggleTheme,
@@ -270,6 +276,31 @@ export function BoardHeader({
                 </button>
               );
             })}
+
+            <span className="h-4 w-px bg-[var(--divider)] shrink-0 mx-0.5" aria-hidden="true" />
+
+            <button
+              type="button"
+              aria-pressed={cliOnly}
+              onClick={onToggleCliOnly}
+              className={[
+                'shrink-0 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer',
+                cliOnly
+                  ? 'border-[var(--pill-active-border)] bg-[var(--pill-active-bg)] text-[var(--pill-active-text)]'
+                  : 'border-[var(--pill-inactive-border)] bg-[var(--pill-inactive-bg)] text-[var(--text-secondary)] hover:border-[var(--pill-active-border)] hover:text-[var(--text-hero)]',
+              ].join(' ')}
+            >
+              <Terminal className="h-3 w-3 opacity-85" strokeWidth={1.75} />
+              <span>Com CLI</span>
+              <span
+                className={[
+                  'font-mono text-[10px] tabular-nums',
+                  cliOnly ? 'opacity-80' : 'text-[var(--text-muted)]',
+                ].join(' ')}
+              >
+                {cliCount}
+              </span>
+            </button>
           </div>
         )}
       </div>

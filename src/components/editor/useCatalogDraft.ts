@@ -64,6 +64,7 @@ export function useCatalogDraft({
     if (!isDirty) return;
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault();
+      event.returnValue = '';
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
@@ -137,6 +138,8 @@ export function useCatalogDraft({
     const shortDesc = toolForm.shortDesc.trim() || 'Referência adicionada ao catálogo.';
     const fullDesc = toolForm.fullDesc.trim() || shortDesc;
     const installCmd = toolForm.installCmd.trim();
+    const exclusiveGroup = toolForm.exclusiveGroup.trim();
+    const usageNote = toolForm.usageNote.trim();
     const phaseId = phases.some((p) => p.id === toolForm.phase)
       ? toolForm.phase
       : (phases[0]?.id ?? toolForm.phase);
@@ -154,6 +157,8 @@ export function useCatalogDraft({
         isCoreKit: toolForm.isCoreKit,
         ...(cleanedSecondary.length > 0 ? { secondaryLinks: cleanedSecondary } : {}),
         ...(installCmd ? { installCmd } : {}),
+        ...(exclusiveGroup ? { exclusiveGroup } : {}),
+        ...(usageNote ? { usageNote } : {}),
       };
       updateDraft({
         tools: tools.map((item) => (item.id === toolForm.id ? updated : item)),
@@ -176,6 +181,8 @@ export function useCatalogDraft({
         isCoreKit: toolForm.isCoreKit,
         ...(cleanedSecondary.length > 0 ? { secondaryLinks: cleanedSecondary } : {}),
         ...(installCmd ? { installCmd } : {}),
+        ...(exclusiveGroup ? { exclusiveGroup } : {}),
+        ...(usageNote ? { usageNote } : {}),
       };
       updateDraft({
         tools: [created, ...tools],

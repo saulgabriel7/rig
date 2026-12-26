@@ -1,5 +1,5 @@
 import React from 'react';
-import { Eye, ExternalLink, Terminal } from 'lucide-react';
+import { AlertTriangle, Eye, ExternalLink, Terminal } from 'lucide-react';
 import {
   AnimatedLayersIcon,
   AnimatedRotateCcwIcon,
@@ -7,7 +7,9 @@ import {
 } from './icons/AnimatedIcons';
 import {
   DRAG_TOOL_MIME,
+  formatToolNamesPt,
   getPhaseMeta,
+  getStackConflicts,
   type EditablePhase,
   type EditableTool,
 } from '@/lib/hub';
@@ -139,6 +141,7 @@ export function StackTray({
   };
 
   const installCmdCount = stackTools.filter((tool) => Boolean(tool.installCmd)).length;
+  const conflicts = React.useMemo(() => getStackConflicts(stackTools), [stackTools]);
 
   return (
     <aside
@@ -287,6 +290,29 @@ export function StackTray({
           </ul>
         )}
       </div>
+
+      {/* Conflict warning (non-blocking) */}
+      {conflicts.length > 0 && (
+        <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2 space-y-1.5">
+          {conflicts.map((conflict) => (
+            <div
+              key={conflict.group}
+              className="flex items-start gap-2 rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-2 text-[11px] leading-relaxed text-[var(--text-secondary)]"
+            >
+              <AlertTriangle
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--text-hero)]"
+                strokeWidth={1.75}
+              />
+              <p className="min-w-0">
+                <span className="font-semibold text-[var(--text-hero)]">
+                  {conflict.label}:
+                </span>{' '}
+                {formatToolNamesPt(conflict.tools)} podem competir entre si. Prefira manter apenas 1.
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Footer actions */}
       <div className="border-t border-[var(--border)] p-2.5 flex flex-col gap-2">

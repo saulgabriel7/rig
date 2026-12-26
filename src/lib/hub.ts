@@ -29,6 +29,46 @@ export interface EditableTool {
   primaryUrl: string;
   secondaryLinks?: SecondaryLink[];
   installCmd?: string;
+  exclusiveGroup?: string;
+  usageNote?: string;
+}
+
+export interface StackConflict {
+  group: string;
+  label: string;
+  tools: EditableTool[];
+}
+
+const EXCLUSIVE_GROUP_LABELS: Record<string, string> = {
+  'visual-direction': 'Direção visual conflitante',
+};
+
+export function getStackConflicts(tools: EditableTool[]): StackConflict[] {
+  const groups = new Map<string, EditableTool[]>();
+  for (const tool of tools) {
+    const group = tool.exclusiveGroup?.trim();
+    if (!group) continue;
+    const list = groups.get(group);
+    if (list) list.push(tool);
+    else groups.set(group, [tool]);
+  }
+  const conflicts: StackConflict[] = [];
+  for (const [group, list] of groups.entries()) {
+    if (list.length < 2) continue;
+    conflicts.push({
+      group,
+      label: EXCLUSIVE_GROUP_LABELS[group] ?? `Grupo exclusivo (${group})`,
+      tools: list,
+    });
+  }
+  return conflicts;
+}
+
+export function formatToolNamesPt(tools: EditableTool[]): string {
+  const names = tools.map((t) => t.name);
+  if (names.length <= 1) return names[0] ?? '';
+  if (names.length === 2) return `${names[0]} e ${names[1]}`;
+  return `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`;
 }
 
 export interface CatalogData {
@@ -182,6 +222,7 @@ export function matchesToolSearch(
       ...tool.tags,
       tool.isCoreKit ? 'kit principal core essencial' : '',
       tool.installCmd ?? '',
+      tool.usageNote ?? '',
     ].join(' '),
   );
 
@@ -462,6 +503,12 @@ export function validateCatalogData(raw: unknown): CatalogData | null {
       ...(typeof t.installCmd === 'string' && t.installCmd.trim()
         ? { installCmd: t.installCmd.trim() }
         : {}),
+      ...(typeof t.exclusiveGroup === 'string' && t.exclusiveGroup.trim()
+        ? { exclusiveGroup: t.exclusiveGroup.trim() }
+        : {}),
+      ...(typeof t.usageNote === 'string' && t.usageNote.trim()
+        ? { usageNote: t.usageNote.trim() }
+        : {}),
     });
   }
 
@@ -501,6 +548,8 @@ export function buildToolsTsSource(catalog: CatalogData): string {
     '  primaryUrl: string;',
     '  secondaryLinks?: SecondaryLink[];',
     '  installCmd?: string;',
+    '  exclusiveGroup?: string;',
+    '  usageNote?: string;',
     '}',
     '',
     'export interface PhaseMeta {',

@@ -1,6 +1,6 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { FileCode2, FileText, Terminal } from 'lucide-react';
+import { AlertTriangle, FileCode2, FileText, Terminal } from 'lucide-react';
 import {
   AnimatedCopyIcon,
   AnimatedLayersIcon,
@@ -9,6 +9,8 @@ import {
 import {
   buildStackExport,
   copyToClipboard,
+  formatToolNamesPt,
+  getStackConflicts,
   type EditablePhase,
   type EditableTool,
   type StackExportFormat,
@@ -68,6 +70,11 @@ export function StackCopyModal({
 
   const commandCount = React.useMemo(
     () => stackTools.filter((t) => Boolean(t.installCmd)).length,
+    [stackTools],
+  );
+
+  const conflicts = React.useMemo(
+    () => getStackConflicts(stackTools),
     [stackTools],
   );
 
@@ -219,7 +226,29 @@ export function StackCopyModal({
         </div>
 
         {/* Code Preview */}
-        <div className="flex-1 min-h-0 overflow-y-auto subtle-scroll bg-[var(--bg)] p-4 sm:p-5">
+        <div className="flex-1 min-h-0 overflow-y-auto subtle-scroll bg-[var(--bg)] p-4 sm:p-5 space-y-3">
+          {conflicts.length > 0 && (
+            <div className="space-y-2">
+              {conflicts.map((conflict) => (
+                <div
+                  key={conflict.group}
+                  className="flex items-start gap-2.5 rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3.5 py-2.5 text-[12px] leading-relaxed text-[var(--text-secondary)]"
+                >
+                  <AlertTriangle
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--text-hero)]"
+                    strokeWidth={1.75}
+                  />
+                  <p>
+                    <span className="font-semibold text-[var(--text-hero)]">
+                      {conflict.label}:
+                    </span>{' '}
+                    {formatToolNamesPt(conflict.tools)} podem competir entre si. Prefira manter apenas 1.
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+
           <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-2 text-[11px] font-mono text-[var(--text-muted)]">
               <span>

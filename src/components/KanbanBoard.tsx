@@ -2,6 +2,7 @@ import React from 'react';
 import type { EditablePhase, EditableTool } from '@/lib/hub';
 import { ToolCard } from './ToolCard';
 import { StackTray } from './StackTray';
+import type { StatusToastItem } from './StatusFeedback';
 
 type MobileTabId = string;
 
@@ -19,6 +20,7 @@ interface KanbanBoardProps {
   onClearStack: () => void;
   onOpenCopyModal: () => void;
   onDragStateChange: (toolId: string | null) => void;
+  onNotify?: (toast: Omit<StatusToastItem, 'id'>) => void;
 }
 
 export function KanbanBoard({
@@ -35,6 +37,7 @@ export function KanbanBoard({
   onClearStack,
   onOpenCopyModal,
   onDragStateChange,
+  onNotify,
 }: KanbanBoardProps) {
   const [mobileTab, setMobileTab] = React.useState<MobileTabId>(phases[0]?.id ?? 'stack');
 
@@ -161,6 +164,7 @@ export function KanbanBoard({
                         onOpen={onOpenTool}
                         onToggleStack={onToggleStack}
                         onDragStateChange={onDragStateChange}
+                        onNotify={onNotify}
                       />
                     ))}
                   </div>
@@ -216,6 +220,7 @@ export function KanbanBoard({
                         onOpen={onOpenTool}
                         onToggleStack={onToggleStack}
                         onDragStateChange={onDragStateChange}
+                        onNotify={onNotify}
                       />
                     ))
                   )}

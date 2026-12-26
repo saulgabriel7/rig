@@ -9,8 +9,10 @@ import { startToolDrag } from '@/lib/drag';
 import { useOverlay } from '@/hooks/useOverlay';
 import { usePulseOnChange } from '@/hooks/usePulseOnChange';
 import { CoreKitBadge } from './ui/CoreKitBadge';
+import { CliCopyButton } from './ui/CliCopyButton';
 import { StackToggleButton } from './ui/StackToggleButton';
 import { StackTray } from './StackTray';
+import type { StatusToastItem } from './StatusFeedback';
 
 interface CompactListProps {
   phases: EditablePhase[];
@@ -26,6 +28,7 @@ interface CompactListProps {
   onClearStack: () => void;
   onOpenCopyModal: () => void;
   onDragStateChange: (toolId: string | null) => void;
+  onNotify?: (toast: Omit<StatusToastItem, 'id'>) => void;
 }
 
 export function CompactList({
@@ -42,6 +45,7 @@ export function CompactList({
   onClearStack,
   onOpenCopyModal,
   onDragStateChange,
+  onNotify,
 }: CompactListProps) {
   const [mobileStackOpen, setMobileStackOpen] = React.useState(false);
   const pulseCount = usePulseOnChange(stackTools.length);
@@ -128,6 +132,10 @@ export function CompactList({
                           </div>
 
                           <div className="flex items-center gap-2 shrink-0">
+                            {tool.installCmd && (
+                              <CliCopyButton command={tool.installCmd} onNotify={onNotify} />
+                            )}
+
                             <a
                               href={tool.primaryUrl}
                               target="_blank"

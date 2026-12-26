@@ -24,6 +24,7 @@ export function CatalogEditor({
   onMissionDeleted,
   onResetCatalog,
   onNotify,
+  onDirtyChange,
 }: CatalogEditorProps) {
   const [subTab, setSubTab] = React.useState<EditorTab>('tools');
   const [searchQuery, setSearchQuery] = React.useState('');
@@ -66,6 +67,21 @@ export function CatalogEditor({
     onMissionDeleted,
     onNotify,
   });
+
+  const onDirtyChangeRef = React.useRef(onDirtyChange);
+  React.useEffect(() => {
+    onDirtyChangeRef.current = onDirtyChange;
+  }, [onDirtyChange]);
+
+  React.useEffect(() => {
+    onDirtyChangeRef.current?.(isDirty);
+  }, [isDirty]);
+
+  React.useEffect(() => {
+    return () => {
+      onDirtyChangeRef.current?.(false);
+    };
+  }, []);
 
   React.useEffect(() => {
     if (!copiedTs) return;
@@ -138,6 +154,8 @@ export function CatalogEditor({
       tagsInput: '',
       isCoreKit: false,
       installCmd: '',
+      exclusiveGroup: '',
+      usageNote: '',
       secondaryLinks: [],
     });
     setToolModalOpen(true);
@@ -155,6 +173,8 @@ export function CatalogEditor({
       tagsInput: tool.tags.join(', '),
       isCoreKit: tool.isCoreKit,
       installCmd: tool.installCmd ?? '',
+      exclusiveGroup: tool.exclusiveGroup ?? '',
+      usageNote: tool.usageNote ?? '',
       secondaryLinks: (tool.secondaryLinks ?? []).map((link) => ({ ...link })),
     });
     setToolModalOpen(true);

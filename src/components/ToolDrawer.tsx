@@ -157,6 +157,21 @@ export function ToolDrawer({
             </p>
           </section>
 
+          {/* Usage note */}
+          {tool.usageNote && (
+            <section
+              aria-label="Quando usar"
+              className="rounded-r-[8px] border-l-2 border-[var(--border-hover)] bg-[var(--bg-subtle)] px-3.5 py-2.5"
+            >
+              <h3 className="text-[10px] font-medium uppercase tracking-[0.06em] text-[var(--text-muted)]">
+                Quando usar
+              </h3>
+              <p className="mt-1 text-[12px] leading-relaxed text-[var(--text-secondary)]">
+                {tool.usageNote}
+              </p>
+            </section>
+          )}
+
           {/* Install command */}
           {tool.installCmd && (
             <section aria-label="Comando de instalação">

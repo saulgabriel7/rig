@@ -22,6 +22,7 @@ import { KanbanBoard } from './KanbanBoard';
 import { StackCopyModal } from './StackCopyModal';
 import { StatusFeedback } from './StatusFeedback';
 import { ToolDrawer } from './ToolDrawer';
+import { UnsavedDraftModal } from './modals/UnsavedDraftModal';
 
 const LazyCatalogEditor = React.lazy(() =>
   import('./CatalogEditor').then((mod) => ({ default: mod.CatalogEditor })),
@@ -59,12 +60,17 @@ export function ToolHub() {
 
   const [screen, setScreen] = React.useState<ScreenMode>('home');
   const [activeFilter, setActiveFilter] = React.useState<FilterMode>('all');
+  const [cliOnly, setCliOnly] = React.useState(false);
   const [searchQuery, setSearchQuery] = React.useState('');
   const [viewMode, setViewMode] = React.useState<ViewMode>('kanban');
   const [selectedTool, setSelectedTool] = React.useState<EditableTool | null>(null);
   const [paletteOpen, setPaletteOpen] = React.useState(false);
   const [copyModalOpen, setCopyModalOpen] = React.useState(false);
   const [draggingToolId, setDraggingToolId] = React.useState<string | null>(null);
+  const [editorDirty, setEditorDirty] = React.useState(false);
+  const [pendingExitAction, setPendingExitAction] = React.useState<(() => void) | null>(
+    null,
+  );
 
   const lastCopyModalOpenRef = React.useRef(0);
   const copyModalOpenRef = React.useRef(false);
@@ -236,14 +242,23 @@ export function ToolHub() {
     [missions, tools, coreKitCount],
   );
 
+  const cliCount = React.useMemo(
+    () =>
+      tools.filter(
+        (tool) => matchesFilterMode(tool, activeFilter) && Boolean(tool.installCmd),
+      ).length,
+    [tools, activeFilter],
+  );
+
   const filteredTools = React.useMemo(
     () =>
       tools.filter(
         (tool) =>
           matchesFilterMode(tool, activeFilter) &&
+          (!cliOnly || Boolean(tool.installCmd)) &&
           matchesToolSearch(tool, searchQuery, phases),
       ),
-    [tools, phases, activeFilter, searchQuery],
+    [tools, phases, activeFilter, cliOnly, searchQuery],
   );
 
   const groupedTools = React.useMemo(() => {
@@ -273,18 +288,66 @@ export function ToolHub() {
     [homeMatches],
   );
 
-  const openMission = React.useCallback((filter: FilterMode) => {
-    setActiveFilter(filter);
-    setViewMode((prev) => (prev === 'manage' ? 'kanban' : prev));
-    setScreen('board');
+  const runGuardedEditorExit = React.useCallback(
+    (action: () => void) => {
+      if (screen === 'board' && viewMode === 'manage' && editorDirty) {
+        setPendingExitAction(() => action);
+        return;
+      }
+      action();
+    },
+    [screen, viewMode, editorDirty],
+  );
+
+  const handleChangeViewMode = React.useCallback(
+    (nextMode: ViewMode) => {
+      if (nextMode === viewMode) return;
+      if (viewMode === 'manage' && nextMode !== 'manage' && editorDirty) {
+        setPendingExitAction(() => () => setViewMode(nextMode));
+        return;
+      }
+      setViewMode(nextMode);
+    },
+    [viewMode, editorDirty],
+  );
+
+  const handleGoHome = React.useCallback(() => {
+    runGuardedEditorExit(() => setScreen('home'));
+  }, [runGuardedEditorExit]);
+
+  const handleKeepEditing = React.useCallback(() => {
+    setPendingExitAction(null);
   }, []);
 
-  const enterBoardWithSearch = React.useCallback((query: string) => {
-    setSearchQuery(query);
-    setActiveFilter('all');
-    setViewMode((prev) => (prev === 'manage' ? 'kanban' : prev));
-    setScreen('board');
-  }, []);
+  const handleDiscardAndLeave = React.useCallback(() => {
+    const action = pendingExitAction;
+    setPendingExitAction(null);
+    setEditorDirty(false);
+    action?.();
+  }, [pendingExitAction]);
+
+  const openMission = React.useCallback(
+    (filter: FilterMode) => {
+      runGuardedEditorExit(() => {
+        setActiveFilter(filter);
+        setViewMode((prev) => (prev === 'manage' ? 'kanban' : prev));
+        setScreen('board');
+      });
+    },
+    [runGuardedEditorExit],
+  );
+
+  const enterBoardWithSearch = React.useCallback(
+    (query: string) => {
+      runGuardedEditorExit(() => {
+        setSearchQuery(query);
+        setActiveFilter('all');
+        setViewMode((prev) => (prev === 'manage' ? 'kanban' : prev));
+        setScreen('board');
+      });
+    },
+    [runGuardedEditorExit],
+  );
 
   const activeMissionMeta =
     activeFilter !== 'all' && activeFilter !== 'core-kit'
@@ -309,7 +372,8 @@ export function ToolHub() {
           ? `${coreKitCount} ferramentas essenciais selecionadas para começar qualquer projeto.`
           : `${tools.length} ferramentas organizadas nas ${phases.length} fases de execução.`;
 
-  const hasActiveFilter = activeFilter !== 'all' || searchQuery.trim().length > 0;
+  const hasActiveFilter =
+    activeFilter !== 'all' || cliOnly || searchQuery.trim().length > 0;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -348,18 +412,22 @@ export function ToolHub() {
               activeNarrativeTitle={activeNarrativeTitle}
               activeNarrativeSubtitle={activeNarrativeSubtitle}
               hasActiveFilter={hasActiveFilter}
+              cliOnly={cliOnly}
+              cliCount={cliCount}
               filteredCount={filteredTools.length}
               totalCount={tools.length}
               missionOptions={missionOptions}
               stackCount={stackTools.length}
               stackPulseKey={stackPulseKey}
-              onGoHome={() => setScreen('home')}
+              onGoHome={handleGoHome}
               onChangeSearch={setSearchQuery}
               onOpenPalette={() => setPaletteOpen(true)}
-              onChangeViewMode={setViewMode}
+              onChangeViewMode={handleChangeViewMode}
               onSelectFilter={setActiveFilter}
+              onToggleCliOnly={() => setCliOnly((prev) => !prev)}
               onClearFilters={() => {
                 setActiveFilter('all');
+                setCliOnly(false);
                 setSearchQuery('');
               }}
               onOpenCopyModal={handleOpenCopyModal}
@@ -383,6 +451,7 @@ export function ToolHub() {
                   onMissionDeleted={handleMissionDeleted}
                   onResetCatalog={handleResetCatalog}
                   onNotify={pushToast}
+                  onDirtyChange={setEditorDirty}
                 />
               </React.Suspense>
             ) : viewMode === 'kanban' ? (
@@ -400,6 +469,7 @@ export function ToolHub() {
                 onClearStack={clearStack}
                 onOpenCopyModal={handleOpenCopyModal}
                 onDragStateChange={setDraggingToolId}
+                onNotify={pushToast}
               />
             ) : (
               <CompactList
@@ -416,6 +486,7 @@ export function ToolHub() {
                 onClearStack={clearStack}
                 onOpenCopyModal={handleOpenCopyModal}
                 onDragStateChange={setDraggingToolId}
+                onNotify={pushToast}
               />
             )}
           </div>
@@ -459,6 +530,12 @@ export function ToolHub() {
           onCloseModal={closeStatusModal}
           toasts={toasts}
           onDismissToast={dismissToast}
+        />
+
+        <UnsavedDraftModal
+          open={pendingExitAction !== null}
+          onKeepEditing={handleKeepEditing}
+          onDiscardAndLeave={handleDiscardAndLeave}
         />
       </div>
     </MotionConfig>

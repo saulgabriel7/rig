@@ -3,7 +3,9 @@ import { ExternalLink } from 'lucide-react';
 import type { EditableTool } from '@/lib/hub';
 import { startToolDrag } from '@/lib/drag';
 import { CoreKitBadge } from './ui/CoreKitBadge';
+import { CliCopyButton } from './ui/CliCopyButton';
 import { StackToggleButton } from './ui/StackToggleButton';
+import type { StatusToastItem } from './StatusFeedback';
 
 interface ToolCardProps {
   tool: EditableTool;
@@ -11,6 +13,7 @@ interface ToolCardProps {
   onOpen: (tool: EditableTool) => void;
   onToggleStack: (toolId: string) => void;
   onDragStateChange?: (draggingId: string | null) => void;
+  onNotify?: (toast: Omit<StatusToastItem, 'id'>) => void;
 }
 
 export function ToolCard({
@@ -19,6 +22,7 @@ export function ToolCard({
   onOpen,
   onToggleStack,
   onDragStateChange,
+  onNotify,
 }: ToolCardProps) {
   const [isDragging, setIsDragging] = React.useState(false);
 
@@ -70,18 +74,24 @@ export function ToolCard({
       </p>
 
       <div className="mt-0.5 flex items-center justify-between gap-2 pt-2 border-t border-[var(--border-subtle)]">
-        <a
-          href={tool.primaryUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={(e) => e.stopPropagation()}
-          onKeyDown={(e) => e.stopPropagation()}
-          aria-label={`Abrir ${tool.name} em nova aba`}
-          className="inline-flex items-center gap-1 rounded-[8px] px-1.5 py-1 -ml-1.5 text-[11px] font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-hero)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-hover)]"
-        >
-          <span>Abrir</span>
-          <ExternalLink className="h-3 w-3 opacity-80" strokeWidth={1.75} />
-        </a>
+        <div className="flex items-center gap-1 min-w-0">
+          <a
+            href={tool.primaryUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
+            aria-label={`Abrir ${tool.name} em nova aba`}
+            className="inline-flex items-center gap-1 rounded-[8px] px-1.5 py-1 -ml-1.5 text-[11px] font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-hero)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-hover)]"
+          >
+            <span>Abrir</span>
+            <ExternalLink className="h-3 w-3 opacity-80" strokeWidth={1.75} />
+          </a>
+
+          {tool.installCmd && (
+            <CliCopyButton command={tool.installCmd} onNotify={onNotify} />
+          )}
+        </div>
 
         <StackToggleButton
           inStack={inStack}
