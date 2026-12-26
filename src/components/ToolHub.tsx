@@ -14,7 +14,7 @@ import { DEFAULT_CATALOG, useCatalog } from '@/hooks/useCatalog';
 import { useNotifications } from '@/hooks/useNotifications';
 import { useStack } from '@/hooks/useStack';
 import { useTheme } from '@/hooks/useTheme';
-import { BoardHeader } from './board/BoardHeader';
+import { BoardHeader, type VideoSubView } from './board/BoardHeader';
 import { CommandPalette } from './CommandPalette';
 import { CompactList } from './CompactList';
 import { HomeScreen } from './home/HomeScreen';
@@ -27,6 +27,60 @@ import { UnsavedDraftModal } from './modals/UnsavedDraftModal';
 const LazyCatalogEditor = React.lazy(() =>
   import('./CatalogEditor').then((mod) => ({ default: mod.CatalogEditor })),
 );
+
+const loadMotionReferencesView = () =>
+  import('./video/MotionReferencesView').then((mod) => ({
+    default: mod.MotionReferencesView,
+  }));
+
+const loadVideoPlaybookView = () =>
+  import('./video/VideoPlaybookView').then((mod) => ({
+    default: mod.VideoPlaybookView,
+  }));
+
+const LazyMotionReferencesView = React.lazy(loadMotionReferencesView);
+const LazyVideoPlaybookView = React.lazy(loadVideoPlaybookView);
+
+function ReferencesSkeleton() {
+  return (
+    <div className="flex flex-1 min-h-0 flex-col bg-[var(--bg)] overflow-hidden">
+      <div className="shrink-0 border-b border-[var(--border)] bg-[var(--bg-subtle)] px-4 sm:px-5 py-3 space-y-2.5">
+        <div className="h-8 w-full max-w-[400px] animate-pulse rounded-[10px] bg-[var(--surface)]" />
+        <div className="flex gap-1.5 overflow-hidden">
+          {Array.from({ length: 7 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="h-6 w-20 shrink-0 animate-pulse rounded-full bg-[var(--surface)]"
+            />
+          ))}
+        </div>
+      </div>
+      <div className="flex-1 overflow-hidden px-4 sm:px-5 py-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="h-[220px] animate-pulse rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-4"
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PlaybookSkeleton() {
+  return (
+    <div className="flex-1 overflow-hidden bg-[var(--bg)] px-4 sm:px-6 py-5">
+      <div className="mx-auto max-w-[960px] space-y-4">
+        <div className="h-24 animate-pulse rounded-[12px] border border-[var(--border)] bg-[var(--surface)]" />
+        <div className="h-56 animate-pulse rounded-[12px] border border-[var(--border)] bg-[var(--surface)]" />
+      </div>
+    </div>
+  );
+}
+
+const MOTION_REFERENCES_COUNT = 131;
 
 type ScreenMode = 'home' | 'board';
 const MODAL_COOLDOWN_MS = 800;
@@ -60,6 +114,7 @@ export function ToolHub() {
 
   const [screen, setScreen] = React.useState<ScreenMode>('home');
   const [activeFilter, setActiveFilter] = React.useState<FilterMode>('all');
+  const [videoSubView, setVideoSubView] = React.useState<VideoSubView>('tools');
   const [cliOnly, setCliOnly] = React.useState(false);
   const [searchQuery, setSearchQuery] = React.useState('');
   const [viewMode, setViewMode] = React.useState<ViewMode>('kanban');
@@ -326,27 +381,55 @@ export function ToolHub() {
     action?.();
   }, [pendingExitAction]);
 
+  React.useEffect(() => {
+    if (activeFilter !== 'video-motion' && videoSubView !== 'tools') {
+      setVideoSubView('tools');
+    }
+  }, [activeFilter, videoSubView]);
+
+  // Preload video sub-views silently when the Vídeo e Motion mission is active
+  React.useEffect(() => {
+    if (activeFilter !== 'video-motion') return;
+    const prefetch = () => {
+      void loadMotionReferencesView();
+      void loadVideoPlaybookView();
+    };
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(prefetch, { timeout: 600 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = window.setTimeout(prefetch, 80);
+    return () => window.clearTimeout(timer);
+  }, [activeFilter]);
+
+  const handleSelectFilter = React.useCallback((filter: FilterMode) => {
+    setActiveFilter(filter);
+    if (filter !== 'video-motion') {
+      setVideoSubView('tools');
+    }
+  }, []);
+
   const openMission = React.useCallback(
     (filter: FilterMode) => {
       runGuardedEditorExit(() => {
-        setActiveFilter(filter);
+        handleSelectFilter(filter);
         setViewMode((prev) => (prev === 'manage' ? 'kanban' : prev));
         setScreen('board');
       });
     },
-    [runGuardedEditorExit],
+    [runGuardedEditorExit, handleSelectFilter],
   );
 
   const enterBoardWithSearch = React.useCallback(
     (query: string) => {
       runGuardedEditorExit(() => {
         setSearchQuery(query);
-        setActiveFilter('all');
+        handleSelectFilter('all');
         setViewMode((prev) => (prev === 'manage' ? 'kanban' : prev));
         setScreen('board');
       });
     },
-    [runGuardedEditorExit],
+    [runGuardedEditorExit, handleSelectFilter],
   );
 
   const activeMissionMeta =
@@ -407,6 +490,8 @@ export function ToolHub() {
             <BoardHeader
               theme={theme}
               viewMode={viewMode}
+              videoSubView={videoSubView}
+              motionReferencesCount={MOTION_REFERENCES_COUNT}
               searchQuery={searchQuery}
               activeFilter={activeFilter}
               activeNarrativeTitle={activeNarrativeTitle}
@@ -423,10 +508,11 @@ export function ToolHub() {
               onChangeSearch={setSearchQuery}
               onOpenPalette={() => setPaletteOpen(true)}
               onChangeViewMode={handleChangeViewMode}
-              onSelectFilter={setActiveFilter}
+              onChangeVideoSubView={setVideoSubView}
+              onSelectFilter={handleSelectFilter}
               onToggleCliOnly={() => setCliOnly((prev) => !prev)}
               onClearFilters={() => {
-                setActiveFilter('all');
+                handleSelectFilter('all');
                 setCliOnly(false);
                 setSearchQuery('');
               }}
@@ -453,6 +539,14 @@ export function ToolHub() {
                   onNotify={pushToast}
                   onDirtyChange={setEditorDirty}
                 />
+              </React.Suspense>
+            ) : activeFilter === 'video-motion' && videoSubView === 'references' ? (
+              <React.Suspense fallback={<ReferencesSkeleton />}>
+                <LazyMotionReferencesView onNotify={pushToast} />
+              </React.Suspense>
+            ) : activeFilter === 'video-motion' && videoSubView === 'playbook' ? (
+              <React.Suspense fallback={<PlaybookSkeleton />}>
+                <LazyVideoPlaybookView onNotify={pushToast} />
               </React.Suspense>
             ) : viewMode === 'kanban' ? (
               <KanbanBoard

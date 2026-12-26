@@ -13,9 +13,13 @@ import type { FilterMode, ThemeMode, ViewMode } from '@/lib/hub';
 import { RigMark } from '../RigMark';
 import type { MissionOptionItem } from '../home/HomeScreen';
 
+export type VideoSubView = 'tools' | 'references' | 'playbook';
+
 interface BoardHeaderProps {
   theme: ThemeMode;
   viewMode: ViewMode;
+  videoSubView: VideoSubView;
+  motionReferencesCount: number;
   searchQuery: string;
   activeFilter: FilterMode;
   activeNarrativeTitle: string;
@@ -32,6 +36,7 @@ interface BoardHeaderProps {
   onChangeSearch: (value: string) => void;
   onOpenPalette: () => void;
   onChangeViewMode: (mode: ViewMode) => void;
+  onChangeVideoSubView: (view: VideoSubView) => void;
   onSelectFilter: (filter: FilterMode) => void;
   onToggleCliOnly: () => void;
   onClearFilters: () => void;
@@ -48,6 +53,8 @@ const VIEW_TABS: { id: ViewMode; label: string }[] = [
 export function BoardHeader({
   theme,
   viewMode,
+  videoSubView,
+  motionReferencesCount,
   searchQuery,
   activeFilter,
   activeNarrativeTitle,
@@ -64,12 +71,15 @@ export function BoardHeader({
   onChangeSearch,
   onOpenPalette,
   onChangeViewMode,
+  onChangeVideoSubView,
   onSelectFilter,
   onToggleCliOnly,
   onClearFilters,
   onOpenCopyModal,
   onToggleTheme,
 }: BoardHeaderProps) {
+  const showVideoSubNav = viewMode !== 'manage' && activeFilter === 'video-motion';
+  const showToolStats = viewMode !== 'manage' && (!showVideoSubNav || videoSubView === 'tools');
   return (
     <>
       {/* Primary Navbar */}
@@ -223,7 +233,7 @@ export function BoardHeader({
             </p>
           </div>
 
-          {viewMode !== 'manage' && (
+          {showToolStats && (
             <div className="hidden sm:flex shrink-0 items-center gap-3 text-[11px] font-medium text-[var(--text-muted)]">
               {hasActiveFilter && (
                 <button
@@ -277,30 +287,74 @@ export function BoardHeader({
               );
             })}
 
-            <span className="h-4 w-px bg-[var(--divider)] shrink-0 mx-0.5" aria-hidden="true" />
+            {showToolStats && (
+              <>
+                <span className="h-4 w-px bg-[var(--divider)] shrink-0 mx-0.5" aria-hidden="true" />
 
-            <button
-              type="button"
-              aria-pressed={cliOnly}
-              onClick={onToggleCliOnly}
-              className={[
-                'shrink-0 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer',
-                cliOnly
-                  ? 'border-[var(--pill-active-border)] bg-[var(--pill-active-bg)] text-[var(--pill-active-text)]'
-                  : 'border-[var(--pill-inactive-border)] bg-[var(--pill-inactive-bg)] text-[var(--text-secondary)] hover:border-[var(--pill-active-border)] hover:text-[var(--text-hero)]',
-              ].join(' ')}
+                <button
+                  type="button"
+                  aria-pressed={cliOnly}
+                  onClick={onToggleCliOnly}
+                  className={[
+                    'shrink-0 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer',
+                    cliOnly
+                      ? 'border-[var(--pill-active-border)] bg-[var(--pill-active-bg)] text-[var(--pill-active-text)]'
+                      : 'border-[var(--pill-inactive-border)] bg-[var(--pill-inactive-bg)] text-[var(--text-secondary)] hover:border-[var(--pill-active-border)] hover:text-[var(--text-hero)]',
+                  ].join(' ')}
+                >
+                  <Terminal className="h-3 w-3 opacity-85" strokeWidth={1.75} />
+                  <span>Com CLI</span>
+                  <span
+                    className={[
+                      'font-mono text-[10px] tabular-nums',
+                      cliOnly ? 'opacity-80' : 'text-[var(--text-muted)]',
+                    ].join(' ')}
+                  >
+                    {cliCount}
+                  </span>
+                </button>
+              </>
+            )}
+          </div>
+        )}
+
+        {showVideoSubNav && (
+          <div className="flex items-center gap-2 pt-0.5">
+            <div
+              role="tablist"
+              aria-label="Seções de Vídeo e Motion"
+              className="inline-flex items-center rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)] p-0.5"
             >
-              <Terminal className="h-3 w-3 opacity-85" strokeWidth={1.75} />
-              <span>Com CLI</span>
-              <span
-                className={[
-                  'font-mono text-[10px] tabular-nums',
-                  cliOnly ? 'opacity-80' : 'text-[var(--text-muted)]',
-                ].join(' ')}
-              >
-                {cliCount}
-              </span>
-            </button>
+              {(
+                [
+                  { id: 'tools', label: 'Ferramentas' },
+                  {
+                    id: 'references',
+                    label: `Referências (${motionReferencesCount})`,
+                  },
+                  { id: 'playbook', label: 'Playbook Lido' },
+                ] as const
+              ).map((tab) => {
+                const active = videoSubView === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => onChangeVideoSubView(tab.id)}
+                    className={[
+                      'inline-flex items-center rounded-[6px] border px-3 py-1 text-[12px] font-medium transition-colors cursor-pointer whitespace-nowrap',
+                      active
+                        ? 'border-[var(--pill-active-border)] bg-[var(--pill-active-bg)] text-[var(--pill-active-text)]'
+                        : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-hero)]',
+                    ].join(' ')}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
       </div>

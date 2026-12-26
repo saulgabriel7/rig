@@ -826,7 +826,7 @@ export const TOOLS: ToolItem[] = [
     installCmd: "npx skills add https://github.com/ibelick/skills --skill component-canvas",
   },
   // =========================================================================
-  // 4. MOTION, VÍDEO E 3D (17 ferramentas)
+  // 4. MOTION, VÍDEO E 3D (20 ferramentas)
   // =========================================================================
   {
     id: "remotion",
@@ -1043,6 +1043,39 @@ export const TOOLS: ToolItem[] = [
     isCoreKit: false,
     primaryUrl: "https://github.com/cathrynlavery/diagram-design",
     installCmd: "npx skills add https://github.com/cathrynlavery/diagram-design --skill diagram-design",
+  },
+  {
+    id: "onetake-skill",
+    name: "OneTake",
+    shortDesc: "Skill open-source de motion contínuo em take único para agentes.",
+    fullDesc: "Skill open-source para Claude Code e Codex focada em filmes de motion em plano-sequência sem cortes secos entre cenas, com oráculo de continuidade e 11 filmes-exemplo.",
+    phase: "motion-video-3d",
+    missions: ['video-motion'],
+    tags: ["skill", "motion", "take único", "open-source"],
+    isCoreKit: false,
+    primaryUrl: "https://github.com/feitangyuan/onetake",
+  },
+  {
+    id: "higgsfield-ai",
+    name: "Higgsfield AI",
+    shortDesc: "Geração de vídeo, personagens 3D sem fundo e clonagem de voz.",
+    fullDesc: "Suíte criativa com Seed Audio (clonagem de voz a partir de 20 s de referência), GPT Image 2.6 com fundo transparente para personagens 3D consistentes e geração de vídeo com IA.",
+    phase: "motion-video-3d",
+    missions: ['video-motion'],
+    tags: ["vídeo generativo", "3d", "voz", "personagens"],
+    isCoreKit: false,
+    primaryUrl: "https://higgsfield.ai/",
+  },
+  {
+    id: "faster-whisper",
+    name: "Faster-Whisper",
+    shortDesc: "Transcrição local com timestamps por palavra para sincronizar motion.",
+    fullDesc: "Implementação ultrarrápida do Whisper em CTranslate2 para extrair timestamps exatos de cada palavra da narração (narracao.wav) e travar entradas e cortes no Remotion.",
+    phase: "motion-video-3d",
+    missions: ['video-motion', 'agentes-automacao'],
+    tags: ["transcrição", "timestamps", "remotion", "open-source"],
+    isCoreKit: false,
+    primaryUrl: "https://github.com/SYSTRAN/faster-whisper",
   },
   // =========================================================================
   // 5. VOZ, REVISÃO E ENTREGA (17 ferramentas)
