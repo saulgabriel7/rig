@@ -1,12 +1,15 @@
 import React from 'react';
 import { ExternalLink } from 'lucide-react';
 import {
-  AnimatedCheckIcon,
   AnimatedLayersIcon,
-  AnimatedPlusIcon,
   AnimatedXIcon,
 } from './icons/AnimatedIcons';
-import { DRAG_TOOL_MIME, type EditablePhase, type EditableTool } from '@/lib/hub';
+import { type EditablePhase, type EditableTool } from '@/lib/hub';
+import { startToolDrag } from '@/lib/drag';
+import { useOverlay } from '@/hooks/useOverlay';
+import { usePulseOnChange } from '@/hooks/usePulseOnChange';
+import { CoreKitBadge } from './ui/CoreKitBadge';
+import { StackToggleButton } from './ui/StackToggleButton';
 import { StackTray } from './StackTray';
 
 interface CompactListProps {
@@ -41,15 +44,12 @@ export function CompactList({
   onDragStateChange,
 }: CompactListProps) {
   const [mobileStackOpen, setMobileStackOpen] = React.useState(false);
-  const [pulseCount, setPulseCount] = React.useState(0);
-  const prevCountRef = React.useRef(stackTools.length);
+  const pulseCount = usePulseOnChange(stackTools.length);
 
-  React.useEffect(() => {
-    if (prevCountRef.current !== stackTools.length) {
-      prevCountRef.current = stackTools.length;
-      setPulseCount((prev) => prev + 1);
-    }
-  }, [stackTools.length]);
+  useOverlay({
+    open: mobileStackOpen,
+    onClose: () => setMobileStackOpen(false),
+  });
 
   const visiblePhases = phases.filter(
     (phase) => (groupedTools[phase.id]?.length ?? 0) > 0,
@@ -59,10 +59,7 @@ export function CompactList({
     event: React.DragEvent<HTMLDivElement>,
     toolId: string,
   ) => {
-    event.dataTransfer.setData(DRAG_TOOL_MIME, toolId);
-    event.dataTransfer.setData('text/plain', toolId);
-    event.dataTransfer.effectAllowed = 'copy';
-    onDragStateChange(toolId);
+    startToolDrag(event, toolId, onDragStateChange);
   };
 
   return (
@@ -123,11 +120,7 @@ export function CompactList({
                               <span className="truncate text-[13px] font-semibold text-[var(--text)]">
                                 {tool.name}
                               </span>
-                              {tool.isCoreKit && (
-                                <span className="shrink-0 inline-flex items-center rounded-full bg-[var(--badge-bg)] px-2 py-0.5 text-[10px] font-medium leading-none text-[var(--badge-text)]">
-                                  Kit principal
-                                </span>
-                              )}
+                              {tool.isCoreKit && <CoreKitBadge />}
                             </div>
                             <p className="min-w-0 flex-1 truncate text-[12px] text-[var(--text-muted)]">
                               {tool.shortDesc}
@@ -147,30 +140,11 @@ export function CompactList({
                               <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
                             </a>
 
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onToggleStack(tool.id);
-                              }}
-                              onKeyDown={(e) => e.stopPropagation()}
-                              aria-pressed={inStack}
-                              className={[
-                                'inline-flex items-center gap-1 rounded-[8px] border px-2.5 py-1 text-[11px] font-medium leading-none transition-all duration-150 active:scale-[0.97] cursor-pointer',
-                                inStack
-                                  ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-fg)] hover:bg-[var(--primary-hover)]'
-                                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-hero)]',
-                              ].join(' ')}
-                            >
-                              <span className="relative inline-flex h-3 w-3 items-center justify-center">
-                                {inStack ? (
-                                  <AnimatedCheckIcon key="check" className="h-3 w-3" strokeWidth={2} />
-                                ) : (
-                                  <AnimatedPlusIcon key="plus" className="h-3 w-3" strokeWidth={2} />
-                                )}
-                              </span>
-                              <span>{inStack ? 'Na stack' : 'Stack'}</span>
-                            </button>
+                            <StackToggleButton
+                              inStack={inStack}
+                              variant="surface"
+                              onToggle={() => onToggleStack(tool.id)}
+                            />
                           </div>
                         </div>
                       );

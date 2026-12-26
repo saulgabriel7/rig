@@ -13,6 +13,8 @@ import {
   type EditableTool,
   type StackExportFormat,
 } from '@/lib/hub';
+import { useOverlay } from '@/hooks/useOverlay';
+import { KbdKey } from './ui/KbdKey';
 
 interface StackCopyModalProps {
   open: boolean;
@@ -56,25 +58,13 @@ export function StackCopyModal({
     if (!open) {
       copyLockRef.current = false;
       setIsCopying(false);
-      return;
     }
+  }, [open]);
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [open, onClose]);
+  useOverlay({
+    open,
+    onClose,
+  });
 
   const commandCount = React.useMemo(
     () => stackTools.filter((t) => Boolean(t.installCmd)).length,
@@ -252,9 +242,7 @@ export function StackCopyModal({
         {/* Footer */}
         <div className="flex items-center justify-between gap-3 border-t border-[var(--border)] bg-[var(--surface-elevated)] px-5 py-3.5">
           <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
-            <kbd className="rounded-[5px] border border-[var(--keycap-border)] bg-[var(--keycap-bg)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--keycap-text)]">
-              Esc
-            </kbd>
+            <KbdKey>Esc</KbdKey>
             <span>para fechar</span>
           </span>
 

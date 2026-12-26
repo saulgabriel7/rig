@@ -8,6 +8,7 @@ import {
   Terminal,
   X,
 } from 'lucide-react';
+import { useOverlay } from '@/hooks/useOverlay';
 
 export interface StatusModalState {
   title: string;
@@ -43,25 +44,19 @@ export function StatusFeedback({
     onCloseModalRef.current = onCloseModal;
   }, [onCloseModal]);
 
+  useOverlay({
+    open: Boolean(modal),
+    onClose: onCloseModal,
+    closeOnEnter: true,
+    lockScroll: false,
+  });
+
   React.useEffect(() => {
     if (!modal) return;
-
     const timer = window.setTimeout(() => {
       onCloseModalRef.current();
     }, 2400);
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' || event.key === 'Enter') {
-        event.preventDefault();
-        onCloseModalRef.current();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
+    return () => window.clearTimeout(timer);
   }, [modal]);
 
   const renderToastIcon = (icon: StatusToastItem['icon']) => {

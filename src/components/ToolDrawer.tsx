@@ -15,6 +15,8 @@ import {
   type EditablePhase,
   type EditableTool,
 } from '@/lib/hub';
+import { useOverlay } from '@/hooks/useOverlay';
+import { CoreKitBadge } from './ui/CoreKitBadge';
 
 interface ToolDrawerProps {
   tool: EditableTool | null;
@@ -52,26 +54,11 @@ export function ToolDrawer({
     copyLockRef.current = false;
   }, [tool?.id]);
 
-  React.useEffect(() => {
-    if (!tool) return;
-    closeButtonRef.current?.focus();
-
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [tool, onClose]);
+  useOverlay({
+    open: Boolean(tool),
+    onClose,
+    initialFocusRef: closeButtonRef,
+  });
 
   React.useEffect(() => {
     if (!copiedCmd) return;
@@ -137,11 +124,7 @@ export function ToolDrawer({
               <span className="text-[11px] font-medium text-[var(--text-muted)]">
                 {phase.label}
               </span>
-              {tool.isCoreKit && (
-                <span className="inline-flex items-center rounded-full bg-[var(--badge-bg)] px-2 py-0.5 text-[10px] font-medium leading-none text-[var(--badge-text)]">
-                  Kit principal
-                </span>
-              )}
+              {tool.isCoreKit && <CoreKitBadge />}
             </div>
             <h2
               id="rig-drawer-title"

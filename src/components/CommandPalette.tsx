@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, CornerDownLeft, Plus, Search, X } from 'lucide-react';
+import { CornerDownLeft, Search, X } from 'lucide-react';
 import {
   getPhaseMeta,
   matchesToolSearch,
@@ -7,6 +7,9 @@ import {
   type EditableTool,
   type FilterMode,
 } from '@/lib/hub';
+import { useOverlay } from '@/hooks/useOverlay';
+import { KbdKey } from './ui/KbdKey';
+import { StackToggleButton } from './ui/StackToggleButton';
 
 interface MissionOption {
   id: FilterMode;
@@ -50,9 +53,14 @@ export function CommandPalette({
     if (open) {
       setQuery(initialQuery);
       setActiveIndex(0);
-      requestAnimationFrame(() => inputRef.current?.focus());
     }
   }, [open, initialQuery]);
+
+  useOverlay({
+    open,
+    onClose,
+    initialFocusRef: inputRef,
+  });
 
   const filteredTools = React.useMemo(() => {
     const trimmed = query.trim();
@@ -73,11 +81,6 @@ export function CommandPalette({
     if (!open) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onClose();
-        return;
-      }
       if (event.key === 'ArrowDown') {
         event.preventDefault();
         setActiveIndex((prev) => (totalItems > 0 ? (prev + 1) % totalItems : 0));
@@ -167,9 +170,7 @@ export function CommandPalette({
               <X className="h-3.5 w-3.5" strokeWidth={1.75} />
             </button>
           )}
-          <kbd className="hidden sm:inline-flex items-center rounded-[5px] border border-[var(--keycap-border)] bg-[var(--keycap-bg)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--keycap-text)]">
-            Esc
-          </kbd>
+          <KbdKey className="hidden sm:inline-flex">Esc</KbdKey>
         </div>
 
         {/* Results */}
@@ -275,31 +276,11 @@ export function CommandPalette({
                       </p>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onToggleStack(tool.id);
-                      }}
-                      className={[
-                        'shrink-0 inline-flex items-center gap-1 rounded-[8px] border px-2 py-1 text-[10px] font-medium leading-none transition-colors cursor-pointer',
-                        inStack
-                          ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-fg)]'
-                          : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-hero)]',
-                      ].join(' ')}
-                    >
-                      {inStack ? (
-                        <>
-                          <Check className="h-2.5 w-2.5" strokeWidth={2.25} />
-                          <span>Na stack</span>
-                        </>
-                      ) : (
-                        <>
-                          <Plus className="h-2.5 w-2.5" strokeWidth={2.25} />
-                          <span>Stack</span>
-                        </>
-                      )}
-                    </button>
+                    <StackToggleButton
+                      inStack={inStack}
+                      variant="compact"
+                      onToggle={() => onToggleStack(tool.id)}
+                    />
                   </div>
                 );
               })
@@ -311,15 +292,13 @@ export function CommandPalette({
         <div className="flex items-center justify-between border-t border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-2 text-[11px] font-medium text-[var(--text-muted)]">
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1">
-              <kbd className="rounded-[5px] border border-[var(--keycap-border)] bg-[var(--keycap-bg)] px-1 py-0.5 font-mono text-[10px] text-[var(--keycap-text)]">
-                ↑↓
-              </kbd>
+              <KbdKey className="px-1">↑↓</KbdKey>
               <span>navegar</span>
             </span>
             <span className="inline-flex items-center gap-1">
-              <kbd className="inline-flex items-center rounded-[5px] border border-[var(--keycap-border)] bg-[var(--keycap-bg)] px-1 py-0.5 font-mono text-[10px] text-[var(--keycap-text)]">
+              <KbdKey className="px-1">
                 <CornerDownLeft className="h-2.5 w-2.5" />
-              </kbd>
+              </KbdKey>
               <span>abrir</span>
             </span>
           </div>
