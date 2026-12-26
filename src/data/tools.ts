@@ -275,7 +275,7 @@ export const TOOLS: ToolItem[] = [
     installCmd: "npx skills add https://github.com/coreyhaines31/marketingskills --skill copywriting",
   },
   // =========================================================================
-  // 2. INSPIRAÇÃO E DESIGN SYSTEM (21 ferramentas)
+  // 2. INSPIRAÇÃO E DESIGN SYSTEM (22 ferramentas)
   // =========================================================================
   {
     id: "taste-skill",
@@ -322,6 +322,22 @@ export const TOOLS: ToolItem[] = [
     tags: ["logo", "svg", "identidade", "skill"],
     isCoreKit: false,
     primaryUrl: "https://github.com/kaankiziltug/logo-design-skill",
+  },
+  {
+    id: "brandkit-skill",
+    name: "Brandkit Skill",
+    shortDesc: "Gera pranchas 3×3 de identidade visual, logo, paleta e mockups.",
+    fullDesc: "Skill de Leonxlnx (repositório taste-skill) focada em geração de pranchas completas de brand guidelines em grid 3×3 — sistema de logo, paleta, tipografia, mockups digitais e atmosfera de marca em 8 modos visuais.",
+    phase: "inspiracao-design",
+    missions: ['landing-saas', 'app-dashboard'],
+    tags: ["marca", "brand kit", "identidade", "skill"],
+    isCoreKit: false,
+    primaryUrl: "https://open-design.ai/pt-br/skills/brandkit/",
+    secondaryLinks: [
+      { label: "GitHub (taste-skill)", url: "https://github.com/Leonxlnx/taste-skill" },
+    ],
+    installCmd: "npx skills add https://github.com/Leonxlnx/taste-skill --skill brandkit",
+    usageNote: "Requer um serviço de geração de imagem disponível no agente. Complementa o Logo Design Skill (SVG) com a apresentação visual completa da marca.",
   },
   {
     id: "hairline-skills",
