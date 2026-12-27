@@ -15,6 +15,7 @@ import { useNotifications } from '@/hooks/useNotifications';
 import { useStack } from '@/hooks/useStack';
 import { useTheme } from '@/hooks/useTheme';
 import { BoardHeader, type VideoSubView } from './board/BoardHeader';
+import { MobileTabBar } from './board/MobileTabBar';
 import { CommandPalette } from './CommandPalette';
 import { CompactList } from './CompactList';
 import { HomeScreen } from './home/HomeScreen';
@@ -486,7 +487,7 @@ export function ToolHub() {
             onToggleTheme={toggleTheme}
           />
         ) : (
-          <div className="flex h-dvh flex-col overflow-hidden bg-[var(--bg)]">
+          <div className="flex h-dvh flex-col overflow-hidden bg-[var(--bg)] pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-0">
             <BoardHeader
               theme={theme}
               viewMode={viewMode}
@@ -583,6 +584,17 @@ export function ToolHub() {
                 onNotify={pushToast}
               />
             )}
+
+            <MobileTabBar
+              viewMode={viewMode}
+              paletteOpen={paletteOpen}
+              stackOpen={copyModalOpen}
+              stackCount={stackTools.length}
+              stackPulseKey={stackPulseKey}
+              onChangeViewMode={handleChangeViewMode}
+              onOpenStack={handleOpenCopyModal}
+              onOpenSearch={() => setPaletteOpen(true)}
+            />
           </div>
         )}
 

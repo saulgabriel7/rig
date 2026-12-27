@@ -132,21 +132,11 @@ export function BoardHeader({
 
         {/* Right controls */}
         <div className="flex shrink-0 items-center gap-2">
-          {/* Mobile search button */}
-          <button
-            type="button"
-            onClick={onOpenPalette}
-            aria-label="Buscar ferramentas"
-            className="inline-flex md:hidden h-8 w-8 items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-hero)] cursor-pointer"
-          >
-            <AnimatedSearchIcon className="h-3.5 w-3.5" strokeWidth={1.75} />
-          </button>
-
-          {/* Kanban / List / Editar segmented toggle */}
+          {/* Kanban / List / Editar segmented toggle (desktop/tablet — mobile uses floating MobileTabBar) */}
           <div
             role="group"
             aria-label="Alternar visualização"
-            className="inline-flex items-center rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)] p-0.5"
+            className="hidden md:inline-flex items-center rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)] p-0.5"
           >
             {VIEW_TABS.map((tab) => {
               const active = viewMode === tab.id;
