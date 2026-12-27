@@ -394,12 +394,12 @@ export function ToolHub() {
       void loadMotionReferencesView();
       void loadVideoPlaybookView();
     };
-    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+    if (typeof window.requestIdleCallback === 'function') {
       const id = window.requestIdleCallback(prefetch, { timeout: 600 });
       return () => window.cancelIdleCallback(id);
     }
-    const timer = window.setTimeout(prefetch, 80);
-    return () => window.clearTimeout(timer);
+    const timer = globalThis.setTimeout(prefetch, 80);
+    return () => globalThis.clearTimeout(timer);
   }, [activeFilter]);
 
   const handleSelectFilter = React.useCallback((filter: FilterMode) => {
