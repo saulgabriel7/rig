@@ -131,7 +131,7 @@ export function BoardHeader({
         </div>
 
         {/* Right controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {/* Mobile search button */}
           <button
             type="button"
@@ -183,14 +183,14 @@ export function BoardHeader({
             onClick={onOpenCopyModal}
             aria-label={`Abrir preview da stack (${stackCount})`}
             className={[
-              'hidden sm:inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--nav-stack-border)] bg-[var(--nav-stack-bg)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--nav-stack-text)] tabular-nums transition-colors',
+              'hidden sm:inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[8px] border border-[var(--nav-stack-border)] bg-[var(--nav-stack-bg)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--nav-stack-text)] tabular-nums transition-colors',
               stackCount > 0
                 ? 'cursor-pointer hover:border-[var(--border-hover)] hover:text-[var(--text-hero)]'
                 : 'cursor-default opacity-75',
             ].join(' ')}
           >
-            <AnimatedLayersIcon className="h-3.5 w-3.5" strokeWidth={1.75} />
-            <span>
+            <AnimatedLayersIcon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+            <span className="whitespace-nowrap">
               Stack (
               <span
                 key={stackPulseKey}

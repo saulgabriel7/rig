@@ -115,10 +115,10 @@ export function HomeScreen({
             <button
               type="button"
               onClick={onOpenBoard}
-              className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--nav-stack-border)] bg-[var(--nav-stack-bg)]/80 backdrop-blur-md px-3 py-1.5 text-[12px] font-medium text-[var(--nav-stack-text)] transition-colors hover:border-[var(--border-hover)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-hover)]"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[8px] border border-[var(--nav-stack-border)] bg-[var(--nav-stack-bg)]/80 backdrop-blur-md px-3 py-1.5 text-[12px] font-medium text-[var(--nav-stack-text)] transition-colors hover:border-[var(--border-hover)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-hover)]"
             >
-              <AnimatedLayersIcon className="h-3.5 w-3.5" strokeWidth={1.75} />
-              <span>
+              <AnimatedLayersIcon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+              <span className="whitespace-nowrap">
                 Stack (
                 <span
                   key={stackPulseKey}
